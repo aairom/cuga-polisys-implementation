@@ -38,6 +38,8 @@ The clean-case scenario (S6) is never blocked by the typed rules and never sent 
 ```bash
 bash .bob/skills/python-env/scripts/setup_env.sh .     # uv + .venv (installs polisys from the pinned commit)
 .venv/bin/python run_demo.py                            # all scenarios x all profiles, writes output/
+bash scripts/run.sh                                     # same, but always uses .venv and repairs it if broken
+bash scripts/doctor.sh                                  # diagnose and repair the environment
 .venv/bin/python run_demo.py -s s4 -p full -v           # one scenario, full timeline
 scripts/start.sh                                        # optional Streamlit viewer: http://localhost:8501
 .venv/bin/python -m pytest -q                           # tests
@@ -206,7 +208,7 @@ profiles/      four Polisys profiles (YAML)
 loan_demo/     backend, host, agents, scenarios, wiring, oracle, runner, report, CUGA + LangChain glue
 data/          six sample loan applications
 tests/         pytest suite (every module has tests)
-scripts/       start.sh, stop.sh, cleanup.sh
+scripts/       start.sh, stop.sh, cleanup.sh, run.sh, doctor.sh
 Docs/          Quickstart, Architecture, Policy-Authoring, Technical-Implementation, Loan-Demo-Walkthrough, User-Stories
 input/ output/ synced folders (contents ignored by git)
 ```

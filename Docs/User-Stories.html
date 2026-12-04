@@ -177,7 +177,7 @@
 <p><span class="kw">So that</span> moving to a different agent framework does not mean rewriting policy.</p>
 <ol>
 <li>The scripted agent runs end to end in all four profiles (done).</li>
-<li>The Polisys hooks run unchanged in CUGA's <code>HookRegistry</code>; this is checked by <code>tests/test_cuga_integration.py</code> when <code>PYTHONPATH=_sorces/_x/cuga-agent-main/src</code> is set, and the test is skipped otherwise (done).</li>
+<li>The Polisys hooks run unchanged in CUGA's <code>HookRegistry</code>; this is checked by <code>tests/test_cuga_integration.py</code> when <code>PYTHONPATH=_sources/_x/cuga-agent-main/src</code> is set, and the test is skipped otherwise (done).</li>
 <li><code>LLMAgent</code> drives the same loop through any OpenAI-compatible endpoint configured in <code>.env</code> (built; not run against a live model in this work).</li>
 <li>A full <code>CugaAgent</code> run with a model, and LangChain tools in <code>loan_demo/langchain_tools.py</code>, are provided as examples and were not run against a live model here.</li>
 </ol>

@@ -10,4 +10,4 @@ Harbor Credit Union loan-approval demo. Polisys is attached to a scripted tool-u
 | Full (rules, procedures, ledger) | 6/6 | 0 | 10 | 2 |
 
 Run: `python run_demo.py` (reports go to `output/`), `bash scripts/start.sh` for the viewer.
-Gates: tests 120 passed / 1 skipped (CUGA test needs `PYTHONPATH=_sorces/_x/cuga-agent-main/src`), secrets scan OK, project audit PASSED.
+Gates: tests 120 passed / 1 skipped (CUGA test needs `PYTHONPATH=_sources/_x/cuga-agent-main/src`), secrets scan OK, project audit PASSED.

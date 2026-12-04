@@ -1,4 +1,4 @@
-"""CUGA is optional: without it the example skips cleanly. With it (PYTHONPATH=_sorces/_x/cuga-agent-main/src) the
+"""CUGA is optional: without it the example skips cleanly. With it (PYTHONPATH=_sources/_x/cuga-agent-main/src) the
 Polisys hooks are accepted by CUGA's own hook registry unchanged."""
 
 import asyncio

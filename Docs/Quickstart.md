@@ -14,11 +14,24 @@ cp .env.example .env                                    # optional; every value 
 
 After editing `requirements.txt`, refresh with `bash .bob/skills/python-env/scripts/setup_env.sh --force .`.
 
+Not sure the environment is right? Run the doctor. It checks the `.venv`, the imports, the pinned Polisys commit, the policy
+package and a demo smoke test, and repairs what it can:
+
+```bash
+bash scripts/doctor.sh            # check, repair, smoke-test (needs network only if it must reinstall)
+bash scripts/doctor.sh --no-fix   # check only
+bash scripts/doctor.sh --tests    # also run the unit tests
+```
+
 ## 2. Run the whole demo
 
 ```bash
-.venv/bin/python run_demo.py
+bash scripts/run.sh               # always uses .venv; runs the doctor first if the environment is broken
+.venv/bin/python run_demo.py      # the same, without the safety net
 ```
+
+Plain `python run_demo.py` works only when `python` is the one in `.venv` (after `source .venv/bin/activate`). Otherwise you
+get `cannot import 'polisys'` with exit code 3 and the commands above.
 
 Prints, per scenario, the outcome under four profiles, then a summary, and writes to `output/`:
 
@@ -86,7 +99,7 @@ printf 'LLM_BASE_URL=http://localhost:9931/v1\nLLM_MODEL=<model name>\n' >> .env
 printf 'POLISYS_BINDING_MODEL=<model name>\nOPENAI_BASE_URL=http://localhost:9931/v1\nOPENAI_API_KEY=not-needed\n' >> .env
 
 # The same hooks in a real CUGA agent
-PYTHONPATH=_sorces/_x/cuga-agent-main/src .venv/bin/python -m loan_demo.cuga_integration -s s2 -p full
+PYTHONPATH=_sources/_x/cuga-agent-main/src .venv/bin/python -m loan_demo.cuga_integration -s s2 -p full
 ```
 
 ## 8. Rebuild the policy package after editing the policy
@@ -114,3 +127,14 @@ scripts/cleanup.sh
 | `--agent llm` exits with code 2 | `LLM_BASE_URL` / `LLM_MODEL` missing in `.env` |
 | CUGA example prints "skipping" | `cuga` not importable; see step 7 |
 | Port in use | change `APP_PORT` and `APP_START_CMD` in `.env` (never 5000 on macOS) |
+
+## Troubleshooting
+
+| Symptom | Cause | Fix |
+|---|---|---|
+| `ModuleNotFoundError: No module named 'polisys'` or `cannot import 'polisys'` (exit 3) | `python` is not the project's `.venv` interpreter, or `.venv` has no Polisys | `bash scripts/run.sh`, or `bash scripts/doctor.sh` |
+| doctor: `interpreter is broken` | `.venv` was moved, or the uv-managed Python it points to was removed | `bash scripts/doctor.sh` (rebuilds `.venv`) |
+| doctor: `polisys commit ... requirements.txt pins ...` | installed Polisys differs from the pin | `bash scripts/doctor.sh` (re-syncs) |
+| doctor: `another virtual environment is active` | a different venv is activated in this shell | `deactivate`, then `source .venv/bin/activate`, or use `scripts/run.sh` |
+| the repair fails | offline, or `uv` is not installed | install `uv`, check the network; the pinned Polisys comes from GitHub |
+| CUGA example is skipped | CUGA is optional | `PYTHONPATH=_sources/_x/cuga-agent-main/src` (see above) |

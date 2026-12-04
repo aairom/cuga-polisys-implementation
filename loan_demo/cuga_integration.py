@@ -6,7 +6,7 @@ hook names (``cuga.backend.hooks`` mirrors ``polisys.hooks``), wraps every tool 
 
 Run (needs the CUGA agent and a model; both are optional for the rest of this repo)::
 
-    uv pip install -e path/to/cuga-agent         # or: export PYTHONPATH=_sorces/_x/cuga-agent-main/src
+    uv pip install -e path/to/cuga-agent         # or: export PYTHONPATH=_sources/_x/cuga-agent-main/src
     python -m loan_demo.cuga_integration -s s2 -p full
 
 The model comes from CUGA's own configuration (its ``.env`` / settings). This file reads nothing secret.
@@ -28,7 +28,7 @@ from loan_demo.wiring import build_arm
 
 SKIP_MESSAGE = (
     "CUGA agent is not importable - skipping. Install it (uv pip install -e <cuga-agent>) or set "
-    "PYTHONPATH=_sorces/_x/cuga-agent-main/src, then run again."
+    "PYTHONPATH=_sources/_x/cuga-agent-main/src, then run again."
 )
 
 

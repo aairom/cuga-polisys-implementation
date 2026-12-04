@@ -19,6 +19,28 @@ from typing import List, Optional
 ROOT = Path(__file__).resolve().parent
 sys.path.insert(0, str(ROOT))
 
+
+def check_environment() -> Optional[str]:
+    """Return a help text when the interpreter cannot import the Polisys library, else None."""
+    import importlib.util
+
+    if importlib.util.find_spec("polisys") is not None:
+        return None
+    return (
+        f"ERROR: the Python running this demo ({sys.executable}) cannot import 'polisys'.\n"
+        "Most likely a different interpreter than the project's .venv was used. Try one of:\n"
+        "  bash scripts/run.sh                      # always uses .venv, repairs it if needed\n"
+        "  .venv/bin/python run_demo.py\n"
+        "  bash scripts/doctor.sh                   # diagnose and repair the environment"
+    )
+
+
+if __name__ == "__main__":
+    _problem = check_environment()
+    if _problem:
+        print(_problem, file=sys.stderr)
+        sys.exit(3)
+
 from loan_demo.config import load_env  # noqa: E402
 from loan_demo.report import OUTPUT_DIR, totals_by_profile, write_reports  # noqa: E402
 from loan_demo.runner import ArmResult, llm_agent_factory, run_matrix  # noqa: E402
