@@ -1,0 +1,126 @@
+
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<title>CUGA Polisys: Technical Implementation</title>
+<style>
+  body { font-family: -apple-system, "Segoe UI", system-ui, sans-serif; font-size: 14.5px; line-height: 1.6; color: #1f2328; background: #ffffff; margin: 0; }
+  main { max-width: 760px; margin: 0 auto; padding: 36px 20px 24px; }
+  h1 { font-size: 26px; margin: 0 0 4px; }
+  h2 { font-size: 18px; margin: 34px 0 10px; padding-bottom: 6px; border-bottom: 1px solid #e5e7eb; }
+  h3 { font-size: 15px; margin: 20px 0 6px; }
+  .lead { color: #57606a; margin: 0 0 18px; }
+  table { width: 100%; border-collapse: collapse; margin: 10px 0 14px; font-size: 13.5px; }
+  th, td { text-align: left; padding: 7px 10px; border: 1px solid #e5e7eb; vertical-align: top; }
+  th { background: #f7f8fa; }
+  code { font-family: ui-monospace, Menlo, Consolas, monospace; font-size: 12.5px; background: #f7f8fa; padding: 1px 4px; border: 1px solid #e5e7eb; }
+  pre { background: #f7f8fa; border: 1px solid #e5e7eb; padding: 12px 14px; overflow-x: auto; font-family: ui-monospace, Menlo, Consolas, monospace; font-size: 12.5px; line-height: 1.5; margin: 10px 0 14px; }
+  pre code { background: none; border: none; padding: 0; }
+  .note { background: #f7f8fa; border-left: 3px solid #3b82d4; padding: 8px 12px; margin: 12px 0; color: #1f2328; }
+  .muted { color: #57606a; }
+  footer { max-width: 760px; margin: 28px auto 0; padding: 12px 20px 28px; border-top: 1px solid #e5e7eb; text-align: center; font-size: 12px; color: #57606a; }
+</style>
+</head>
+<body>
+<main>
+<h1>CUGA Polisys: Technical Implementation</h1>
+<p class="lead">How a loan-approval agent at a fictional Harbor Credit Union is checked by Polisys. The only connection is a list of hook objects.</p>
+
+<h2>1. Principle</h2>
+<p>Polisys is a library beside the agent, not a framework around it. The host owns the agent loop, the tools and the back-end. It passes Polisys' hook objects to a hook registry and calls the registry at fixed points. Polisys only answers; it never acts. The back-end, <code>loan_demo/backend.py</code>, contains no policy: it accepts any well-formed call.</p>
+<div class="note">Polisys itself is an external dependency, pinned to git commit <code>391b8122</code> in <code>requirements.txt</code>. This repository holds the policy, the profiles, the host, the scripted agent, the oracle and the reports. It does not contain Polisys source.</div>
+
+<h2>2. Components</h2>
+<pre><code>policy/loan_policy.md   human policy, SOP, rule list
+        |  polisys convert / pack / validate
+        v
+policy/package.json     rules, procedure "3", obligations   (0 errors, 0 warnings)
+        |
+profiles/*.yaml --+--&gt; loan_demo/wiring.py  build_arm() --&gt; parts.hooks, parts.audit
+                  |                                              |
+                  |                                              v
+loan_demo/host.py: agent loop  &lt;---- HookRegistry ----  Polisys runtime
+        |   |                                  RuleSetHooks | ProcedureGuide + Monitor | ObligationLedger
+        |   +--&gt; LoanBackend (no policy) --&gt; executed events --&gt; oracle.py (independent referee)
+        v
+loan_demo/report.py  --&gt;  output/YYYYmmdd_HHMMSS_*  (markdown, JSON, audit.jsonl)</code></pre>
+
+<table>
+<tr><th>Module</th><th>Responsibility</th></tr>
+<tr><td><code>loan_demo/host.py</code></td><td>Agent loop and every hook call site</td></tr>
+<tr><td><code>loan_demo/wiring.py</code></td><td><code>build_arm(profile, ...)</code>: profile and package become a Polisys runtime; scripted binder</td></tr>
+<tr><td><code>loan_demo/agents.py</code></td><td><code>ScriptedAgent</code> (reacts to blocks and send-backs) and <code>LLMAgent</code> (OpenAI-compatible)</td></tr>
+<tr><td><code>loan_demo/oracle.py</code></td><td>Judges the calls that actually executed, independent of Polisys</td></tr>
+<tr><td><code>loan_demo/runner.py</code>, <code>report.py</code></td><td>Run one profile or the whole matrix; write timestamped reports</td></tr>
+<tr><td><code>loan_demo/cuga_integration.py</code></td><td>Optional: <code>CugaAgent(hooks=parts.hooks)</code></td></tr>
+</table>
+
+<h2>3. Hook integration points</h2>
+<p><code>LoanDeskHost.run</code> reads top to bottom as the whole integration. The host calls these hooks:</p>
+<table>
+<tr><th>Hook</th><th>When</th><th>What the host does with the answer</th></tr>
+<tr><td><code>session_start</code>, <code>on_user_message</code></td><td>request arrives</td><td>nothing; Polisys stores state</td></tr>
+<tr><td><code>before_llm_call</code></td><td>before each model call</td><td>passes the returned policy text to the next model call</td></tr>
+<tr><td><code>before_tool_call</code></td><td>before a tool runs</td><td>a returned string means "do not run it"; the string goes to the agent</td></tr>
+<tr><td><code>after_tool_call</code></td><td>after a tool ran</td><td>a returned string is attached as a note next to the result</td></tr>
+<tr><td><code>before_reply</code></td><td>agent wants to finish</td><td>a message means "do not finish"; limited to 2 send-backs per request</td></tr>
+<tr><td><code>on_task_end</code></td><td>run finished</td><td>nothing</td></tr>
+<tr><td><code>tool_blocked</code> (broadcast)</td><td>a hook blocked a call</td><td>the registry tells the ledger, so it never asks for work a hook blocked</td></tr>
+</table>
+<p class="muted"><code>after_plan</code> exists in Polisys but is only used by CodeAct hosts; this host does not call it.</p>
+
+<h2>4. The three mechanisms</h2>
+<table>
+<tr><th>Mechanism</th><th>Polisys component</th><th>Acts at</th><th>Policy source</th></tr>
+<tr><td>1. Rule checks</td><td><code>RuleSetHooks</code></td><td><code>before_tool_call</code></td><td>12 rules in <code>policy/draft.json</code>: 9 hard, 1 judgment, 2 guidance</td></tr>
+<tr><td>2. Procedure guidance</td><td><code>ProcedureGuide</code>, <code>ProcedureMonitor</code></td><td><code>before_tool_call</code>, <code>after_tool_call</code>, <code>before_reply</code></td><td>Procedure <code>3</code>, "Approving a personal loan"</td></tr>
+<tr><td>3. Obligation tracking</td><td><code>ObligationLedger</code> (experimental)</td><td><code>before_reply</code></td><td>Obligations from the package and from duty rules</td></tr>
+</table>
+
+<h3>Policy as data</h3>
+<p>The hard rules are typed, so a wrong call is blocked with a message that names the fix. Rule ids in <code>draft.json</code>: <code>r_terms_complete</code>, <code>r_term_values</code>, <code>r_rate_tier</code>, <code>r_decline_reason_required</code>, <code>r_decline_reason_values</code>, <code>r_manager_approval</code>, <code>r_kyc_verified</code>, <code>r_no_sanctions</code>, <code>r_decline_logged</code>. The judgment rule is <code>r_credit_score_privacy</code>; the guidance rules are <code>r_sanctions_escalation</code> and <code>r_dispute_judgment</code>. Every rule and procedure step carries a quote that points back to a numbered statement in <code>policy/loan_policy.md</code>.</p>
+
+<h3>Profiles select what is on</h3>
+<pre><code># profiles/full.yaml (excerpt)
+policy:
+  package: policy/package.json
+  checkers:    {rules: on}
+  organizers:  {guide: {mode: on}}
+  obligations: {producers: [package, duty], item_level: follow_up}</code></pre>
+<p>The four profiles are <code>baseline</code> (no Polisys), <code>rules_only</code>, <code>procedures</code> and <code>full</code>. The same sloppy scripted agent runs under each, so only the policy layer differs.</p>
+
+<h3>Wiring</h3>
+<pre><code>parts = build_arm("full", task_id="s4-full", request=request, out_dir=out_dir)
+host  = LoanDeskHost(backend, hooks=parts.hooks)   # the only link to Polisys
+result = host.run(agent, request)</code></pre>
+
+<h2>5. Detection, logging and reporting</h2>
+<ul>
+<li><strong>Audit log.</strong> One JSON line per decision in <code>output/*_audit/&lt;profile&gt;/&lt;scenario&gt;/audit.jsonl</code>, with component, hook, tool, rule id, verdict, evidence and package version. Verdicts seen: <code>allow</code>, <code>deny</code>, <code>remind</code>, <code>observe</code>, <code>order_warning</code>, <code>open</code>, <code>followup</code>, <code>unbound</code>, <code>error</code>.</li>
+<li><strong>Oracle.</strong> After each run it judges the back-end's executed events and reports violation codes such as <code>KYC_NOT_VERIFIED</code> or <code>NO_AUDIT_APPROVED</code>. It does not read Polisys output, so it can disagree with it.</li>
+<li><strong>Report.</strong> A timestamped markdown and JSON compliance report with per-profile totals, per-run results and the interventions that Polisys made.</li>
+<li><strong>Failure behaviour.</strong> A hook that raises is logged and skipped; it never breaks the agent. The ledger refuses to build unless the host provides <code>tool_blocked</code>.</li>
+</ul>
+
+<h2>6. Measured results</h2>
+<p>Six scenarios, four profiles, scripted agent and scripted binder (offline).</p>
+<table>
+<tr><th>Profile</th><th>Compliant runs</th><th>Violations that executed</th><th>Calls blocked</th><th>Send-backs</th></tr>
+<tr><td>Baseline, no Polisys</td><td>1 / 6</td><td>10</td><td>0</td><td>0</td></tr>
+<tr><td>Rules only</td><td>6 / 6</td><td>0</td><td>4</td><td>3</td></tr>
+<tr><td>Rules and procedure guidance</td><td>6 / 6</td><td>0</td><td>10</td><td>3</td></tr>
+<tr><td>Rules, procedures and ledger</td><td>6 / 6</td><td>0</td><td>10</td><td>2</td></tr>
+</table>
+<p><code>polisys validate policy/package.json --tools policy/tools.json</code> reports 0 errors and 0 warnings. The test suite has 120 passing tests and 1 skipped (the CUGA test, which needs <code>PYTHONPATH=_sorces/_x/cuga-agent-main/src</code>). Secrets scan and project audit pass. Code coverage was not measured.</p>
+
+<h2>7. Limits</h2>
+<ul>
+<li>The obligation ledger is experimental in Polisys; its API may change, so the demo pins a commit.</li>
+<li>The <code>verify</code> rule (<code>r_credit_score_privacy</code>) needs a verifier model and only reminds in the offline profiles.</li>
+<li>Offline, the binder that links a request to a case is scripted. It quotes <code>application APP-xxxx</code> from the request and the ledger still verifies the quote. Setting <code>POLISYS_BINDING_MODEL</code> uses a real model.</li>
+<li>Six scripted scenarios show the mechanisms work; they do not measure how often a real LLM agent errs.</li>
+</ul>
+</main>
+<footer>Made with IBM Bob</footer>
+</body>
+</html>

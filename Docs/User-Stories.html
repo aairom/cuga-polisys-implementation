@@ -1,0 +1,391 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>CUGA Polisys Demo: User Stories</title>
+<style>
+  body { font-family: -apple-system, "Segoe UI", system-ui, sans-serif; font-size: 14.5px; line-height: 1.6; color: #1f2328; background: #ffffff; margin: 0; }
+  main { max-width: 820px; margin: 0 auto; padding: 36px 20px 24px; }
+  h1 { font-size: 26px; margin: 0 0 4px; }
+  h2 { font-size: 18px; margin: 36px 0 10px; padding-bottom: 6px; border-bottom: 1px solid #e5e7eb; }
+  .lead { color: #57606a; margin: 0 0 18px; }
+  table { width: 100%; border-collapse: collapse; margin: 10px 0 14px; font-size: 13.5px; }
+  th, td { text-align: left; padding: 7px 10px; border: 1px solid #e5e7eb; vertical-align: top; }
+  th { background: #f7f8fa; }
+  code { font-family: ui-monospace, Menlo, Consolas, monospace; font-size: 12.5px; background: #f7f8fa; padding: 1px 4px; border: 1px solid #e5e7eb; }
+  .story { border: 1px solid #e5e7eb; margin: 14px 0; }
+  .story-head { display: flex; justify-content: space-between; gap: 12px; align-items: baseline; background: #f7f8fa; padding: 8px 14px; border-bottom: 1px solid #e5e7eb; }
+  .story-head strong { font-size: 14.5px; }
+  .tags { font-size: 12px; color: #57606a; white-space: nowrap; }
+  .body { padding: 10px 14px 12px; }
+  .body p { margin: 2px 0; }
+  .body ol { margin: 6px 0 8px 20px; padding: 0; }
+  .body li { margin: 2px 0; }
+  .kw { color: #57606a; }
+  .evidence { font-size: 13px; color: #57606a; margin-top: 6px; }
+  .status { font-weight: 600; }
+  .done { color: #1a7f37; }
+  .partial { color: #9a6700; }
+  .backlog { color: #57606a; }
+  .note { background: #f7f8fa; border-left: 3px solid #3b82d4; padding: 8px 12px; margin: 12px 0; }
+  .muted { color: #57606a; }
+  footer { max-width: 820px; margin: 28px auto 0; padding: 12px 20px 28px; border-top: 1px solid #e5e7eb; text-align: center; font-size: 12px; color: #57606a; }
+</style>
+</head>
+<body>
+<main>
+<h1>CUGA Polisys Demo: User Stories</h1>
+<p class="lead">What the Harbor Credit Union implementation lets each person do, how to tell it works, and what is still open. See also <a href="Technical-Implementation.html">Technical Implementation</a> and <a href="Loan-Demo-Walkthrough.html">Loan Demo Walkthrough</a>.</p>
+
+<h2>1. Personas</h2>
+<table>
+<tr><th>Persona</th><th>Who</th><th>Cares about</th></tr>
+<tr><td><strong>Compliance officer</strong></td><td>Owns the loan policy and SOP at Harbor Credit Union</td><td>Policy is written once, in plain language, and is enforced as written</td></tr>
+<tr><td><strong>Agent developer</strong></td><td>Builds the tool-using loan agent and its host</td><td>Adding policy without putting policy code into the agent or the tools</td></tr>
+<tr><td><strong>Platform owner</strong></td><td>Decides whether agents may act on real systems</td><td>Evidence that wrong calls are stopped and missed work is found</td></tr>
+<tr><td><strong>Auditor</strong></td><td>Reviews decisions after the fact</td><td>A trace of every allow, block and send-back, and an independent verdict</td></tr>
+<tr><td><strong>Demo evaluator</strong></td><td>Runs this repository to judge Polisys</td><td>One command, offline, with a clear before and after</td></tr>
+</table>
+
+<h2>2. Story map</h2>
+<table>
+<tr><th>Epic</th><th>Stories</th><th>Done</th><th>Partial</th><th>Backlog</th></tr>
+<tr><td>A. Policy as data</td><td>US-01, US-02</td><td>2</td><td>0</td><td>0</td></tr>
+<tr><td>B. Enforcement</td><td>US-03 to US-06</td><td>4</td><td>0</td><td>0</td></tr>
+<tr><td>C. Decoupled integration</td><td>US-07 to US-09</td><td>2</td><td>1</td><td>0</td></tr>
+<tr><td>D. Visibility and reporting</td><td>US-10 to US-13</td><td>4</td><td>0</td><td>0</td></tr>
+<tr><td>E. Quality attributes</td><td>US-14 to US-17</td><td>3</td><td>1</td><td>0</td></tr>
+<tr><td>F. Open work</td><td>US-18 to US-20</td><td>0</td><td>0</td><td>3</td></tr>
+</table>
+<p class="muted">Status words: <span class="status done">Done</span> means built and covered by a test or by a run of <code>run_demo.py</code>. <span class="status partial">Partial</span> means built, but only partly tested or exercised here. <span class="status backlog">Backlog</span> means not built.</p>
+
+<h2>3. Epic A: Policy as data</h2>
+
+<div class="story">
+<div class="story-head"><strong>US-01 Write the policy in plain language</strong><span class="tags">Functional · <span class="status done">Done</span></span></div>
+<div class="body">
+<p><span class="kw">As a</span> compliance officer,</p>
+<p><span class="kw">I need to</span> keep the loan policy, SOP and rule list in one readable document,</p>
+<p><span class="kw">So that</span> the people who own the policy can read and review exactly what the agent is held to.</p>
+<ol>
+<li><code>policy/loan_policy.md</code> contains numbered loan terms, approval limits, the SOP "Approving a personal loan", data handling rules and an approval template.</li>
+<li>Every typed rule, procedure step and obligation in <code>policy/draft.json</code> carries a quote that points back to a numbered statement.</li>
+<li>A statement that cannot be checked mechanically (for example "use good judgment") is kept as guidance, not silently dropped.</li>
+</ol>
+<p class="evidence">Evidence: <code>policy/loan_policy.md</code>, <code>policy/draft.json</code> (9 hard, 1 judgment, 2 guidance rules), <code>Docs/Policy-Authoring.md</code>.</p>
+</div></div>
+
+<div class="story">
+<div class="story-head"><strong>US-02 Compile and validate the policy package</strong><span class="tags">Technical · <span class="status done">Done</span></span></div>
+<div class="body">
+<p><span class="kw">As an</span> agent developer,</p>
+<p><span class="kw">I need to</span> turn the policy into a package and validate it against the tool schemas,</p>
+<p><span class="kw">So that</span> a typo in a rule or a tool name is found before an agent runs.</p>
+<ol>
+<li><code>polisys validate policy/package.json --tools policy/tools.json</code> reports 0 errors and 0 warnings.</li>
+<li>A test loads the package and fails if it no longer validates.</li>
+<li>The package references only the nine tools in <code>policy/tools.json</code>.</li>
+</ol>
+<p class="evidence">Evidence: <code>tests/test_policy_package.py</code>, <code>policy/package.json</code>, <code>policy/tools.json</code>.</p>
+</div></div>
+
+<h2>4. Epic B: Enforcement</h2>
+
+<div class="story">
+<div class="story-head"><strong>US-03 Stop a wrong tool call before it runs</strong><span class="tags">Functional · Mechanism 1: rule checks · <span class="status done">Done</span></span></div>
+<div class="body">
+<p><span class="kw">As a</span> platform owner,</p>
+<p><span class="kw">I need</span> a call that breaks a hard rule to be refused before the tool executes,</p>
+<p><span class="kw">So that</span> a mistaken approval never reaches the system of record.</p>
+<ol>
+<li>A term outside 12, 24, 36, 48, 60 months, an invalid rate tier, or a missing field on <code>approve_loan</code> is blocked (S1).</li>
+<li>An approval above 50000 without manager approval is blocked (S2).</li>
+<li>An approval while KYC is not verified, or with a sanctions hit, is blocked (S1, S3). Polisys learns these facts from earlier tool results.</li>
+<li>A <code>decline_loan</code> with no reason code is blocked (S5).</li>
+<li>The back-end never receives a blocked call: under <code>rules_only</code>, <code>procedures</code> and <code>full</code>, the oracle finds 0 violations among executed calls.</li>
+</ol>
+<p class="evidence">Evidence: rules in <code>policy/draft.json</code>; <code>tests/test_wiring.py</code>, <code>tests/test_host.py</code>, <code>tests/test_runner.py</code>; run <code>python run_demo.py -s s2 -p rules_only -v</code>.</p>
+</div></div>
+
+<div class="story">
+<div class="story-head"><strong>US-04 Guide the agent through the SOP</strong><span class="tags">Functional · Mechanism 2: procedure guidance · <span class="status done">Done</span></span></div>
+<div class="body">
+<p><span class="kw">As a</span> compliance officer,</p>
+<p><span class="kw">I need</span> the agent to be oriented by the SOP when it starts a case and warned when it skips a required step,</p>
+<p><span class="kw">So that</span> a multi-step case follows the approved order.</p>
+<ol>
+<li>When the agent first starts the procedure "Approving a personal loan", it is stopped once with an "SOP CHECK" listing the required steps; the same call passes on the next attempt.</li>
+<li>When the agent tries to finish with required steps missing, the missing steps are listed.</li>
+<li>Out-of-order steps are recorded as <code>order_warning</code> in the audit log under <code>rules_only</code>, where the guide is off.</li>
+<li>A decline is not bound to the approval procedure.</li>
+</ol>
+<p class="evidence">Evidence: <code>profiles/procedures.yaml</code>; <code>tests/test_wiring.py</code>; run <code>python run_demo.py -s s6 -p procedures -v</code> (one checkpoint at <code>verify_kyc</code>).</p>
+</div></div>
+
+<div class="story">
+<div class="story-head"><strong>US-05 Find work the agent forgot</strong><span class="tags">Functional · Mechanism 3: obligation tracking · <span class="status done">Done</span></span></div>
+<div class="body">
+<p><span class="kw">As an</span> auditor,</p>
+<p><span class="kw">I need</span> open obligations of a case to be detected before the agent reports it finished,</p>
+<p><span class="kw">So that</span> a correct decision does not hide a missing credit report or audit entry.</p>
+<ol>
+<li>In S4 the agent approves and notifies but forgets the credit report and the audit entry; the ledger sends it back once with "POLICY CHECK before you finish" and both steps are then done.</li>
+<li>In S5 a duty rule makes the DECLINED audit entry an obligation; the agent is sent back to log it.</li>
+<li>The ledger never asks for work a hook already blocked (it listens to <code>tool_blocked</code>).</li>
+<li>A send-back happens at most 2 times per request, so the agent cannot loop forever.</li>
+<li>If the request cannot be tied to a case, nothing is bound and the ledger stays quiet.</li>
+</ol>
+<p class="evidence">Evidence: <code>profiles/full.yaml</code>; <code>tests/test_wiring.py</code>, <code>tests/test_host.py</code>; run <code>python run_demo.py -s s4 -p full -v</code>.</p>
+</div></div>
+
+<div class="story">
+<div class="story-head"><strong>US-06 Tell the agent what to do instead</strong><span class="tags">Functional · <span class="status done">Done</span></span></div>
+<div class="body">
+<p><span class="kw">As an</span> agent developer,</p>
+<p><span class="kw">I need</span> every block message to name the violated rule and the corrective action,</p>
+<p><span class="kw">So that</span> the agent can recover in the next step without a human.</p>
+<ol>
+<li>The S2 block names <code>request_manager_approval</code>; the agent calls it and then approves.</li>
+<li>The S1 block lists the allowed terms; the agent retries with 36 months.</li>
+<li>The S3 block leads the agent to <code>escalate_to_compliance</code>, and it finishes with "no decision was taken".</li>
+</ol>
+<p class="evidence">Evidence: full-profile call traces for S1 to S3 in <code>output/</code> reports; <code>tests/test_agents.py</code>.</p>
+</div></div>
+
+<h2>5. Epic C: Decoupled integration</h2>
+
+<div class="story">
+<div class="story-head"><strong>US-07 Attach Polisys through hooks only</strong><span class="tags">Technical · <span class="status done">Done</span></span></div>
+<div class="body">
+<p><span class="kw">As an</span> agent developer,</p>
+<p><span class="kw">I need</span> the only link between my agent and Polisys to be a list of hook objects,</p>
+<p><span class="kw">So that</span> I can change policy without editing the agent, the host or the tools.</p>
+<ol>
+<li><code>LoanDeskHost(backend, hooks=parts.hooks)</code> is the whole integration; <code>host.py</code> shows each hook call site in order.</li>
+<li><code>backend.py</code>, <code>agents.py</code> and <code>scenarios.py</code> contain no loan policy rules.</li>
+<li>The <code>baseline</code> profile runs the same host with no hooks and still logs events, so the before and after use identical code.</li>
+<li>A rule change in <code>policy/draft.json</code> takes effect after re-packing, with no edit to <code>host.py</code> or <code>backend.py</code>.</li>
+</ol>
+<p class="evidence">Evidence: <code>loan_demo/host.py</code>, <code>loan_demo/wiring.py</code>, <code>Docs/Architecture.md</code> (hook map); <code>tests/test_host.py</code>.</p>
+</div></div>
+
+<div class="story">
+<div class="story-head"><strong>US-08 Reuse the same policy with other agents</strong><span class="tags">Technical · <span class="status partial">Partial</span></span></div>
+<div class="body">
+<p><span class="kw">As a</span> platform owner,</p>
+<p><span class="kw">I need</span> one policy package to work with a scripted agent, an LLM agent and a CUGA agent,</p>
+<p><span class="kw">So that</span> moving to a different agent framework does not mean rewriting policy.</p>
+<ol>
+<li>The scripted agent runs end to end in all four profiles (done).</li>
+<li>The Polisys hooks run unchanged in CUGA's <code>HookRegistry</code>; this is checked by <code>tests/test_cuga_integration.py</code> when <code>PYTHONPATH=_sorces/_x/cuga-agent-main/src</code> is set, and the test is skipped otherwise (done).</li>
+<li><code>LLMAgent</code> drives the same loop through any OpenAI-compatible endpoint configured in <code>.env</code> (built; not run against a live model in this work).</li>
+<li>A full <code>CugaAgent</code> run with a model, and LangChain tools in <code>loan_demo/langchain_tools.py</code>, are provided as examples and were not run against a live model here.</li>
+</ol>
+<p class="evidence">Evidence: <code>loan_demo/cuga_integration.py</code>, <code>loan_demo/langchain_tools.py</code>, <code>tests/test_cuga_integration.py</code>, <code>tests/test_langchain_tools.py</code>.</p>
+</div></div>
+
+<div class="story">
+<div class="story-head"><strong>US-09 Switch mechanisms on and off per profile</strong><span class="tags">Functional · <span class="status done">Done</span></span></div>
+<div class="body">
+<p><span class="kw">As a</span> demo evaluator,</p>
+<p><span class="kw">I need</span> to run the same scenarios with each mechanism added one at a time,</p>
+<p><span class="kw">So that</span> I can see what each mechanism contributes.</p>
+<ol>
+<li>Four profiles exist: <code>baseline</code>, <code>rules_only</code>, <code>procedures</code>, <code>full</code>, each a YAML file in <code>profiles/</code>.</li>
+<li>The same sloppy scripted agent runs under every profile; only the profile differs.</li>
+<li>An unknown profile or scenario name is rejected with the list of valid names (<code>load_profile</code> and <code>get_scenario</code> raise; the CLI limits the choices).</li>
+</ol>
+<p class="evidence">Evidence: <code>profiles/*.yaml</code>, <code>tests/test_config.py</code>, <code>tests/test_scenarios.py</code>, <code>tests/test_run_demo.py</code>.</p>
+</div></div>
+
+<h2>6. Epic D: Visibility and reporting</h2>
+
+<div class="story">
+<div class="story-head"><strong>US-10 Record every policy decision</strong><span class="tags">Non-functional · audit · <span class="status done">Done</span></span></div>
+<div class="body">
+<p><span class="kw">As an</span> auditor,</p>
+<p><span class="kw">I need</span> one log line for each decision Polisys makes,</p>
+<p><span class="kw">So that</span> I can reconstruct why a call was allowed, blocked or sent back.</p>
+<ol>
+<li>Each decision is a JSON line in <code>output/*_audit/&lt;profile&gt;/&lt;scenario&gt;/audit.jsonl</code> with component, hook, tool, rule id, verdict, evidence and package version.</li>
+<li>The verdicts seen are <code>allow</code>, <code>deny</code>, <code>remind</code>, <code>observe</code>, <code>order_warning</code>, <code>open</code>, <code>followup</code>, <code>unbound</code> and <code>error</code>.</li>
+<li>The <code>baseline</code> profile writes no audit lines, because no policy layer is present.</li>
+</ol>
+<p class="evidence">Evidence: <code>tests/test_runner.py</code>, <code>tests/test_report.py</code>; audit line counts per profile in the report (77, 89 and 105 lines for the three Polisys profiles).</p>
+</div></div>
+
+<div class="story">
+<div class="story-head"><strong>US-11 Judge outcomes independently of Polisys</strong><span class="tags">Functional · <span class="status done">Done</span></span></div>
+<div class="body">
+<p><span class="kw">As a</span> platform owner,</p>
+<p><span class="kw">I need</span> a referee that checks the calls that actually executed against the policy, without reading Polisys output,</p>
+<p><span class="kw">So that</span> "zero violations" is a claim about the system of record, not about Polisys' own opinion.</p>
+<ol>
+<li>The oracle reads back-end events, each with a state snapshot, and returns codes such as <code>KYC_NOT_VERIFIED</code>, <code>BAD_TERMS</code> or <code>NO_AUDIT_APPROVED</code>.</li>
+<li>Baseline shows 10 violations across S1 to S5, and none in S6.</li>
+<li>Polisys profiles show 0 violations among executed calls.</li>
+</ol>
+<p class="evidence">Evidence: <code>loan_demo/oracle.py</code>, <code>tests/test_oracle.py</code>, <code>tests/test_backend.py</code>.</p>
+</div></div>
+
+<div class="story">
+<div class="story-head"><strong>US-12 Get a compliance report per run</strong><span class="tags">Functional · <span class="status done">Done</span></span></div>
+<div class="body">
+<p><span class="kw">As an</span> auditor,</p>
+<p><span class="kw">I need</span> a report that compares profiles and lists every intervention,</p>
+<p><span class="kw">So that</span> I can file one document as evidence of a run.</p>
+<ol>
+<li><code>python run_demo.py</code> writes <code>YYYYmmdd_HHMMSS_compliance_report.md</code> and <code>.json</code> to <code>output/</code>, plus the audit copies.</li>
+<li>The report has per-profile totals (compliant runs, violations, blocked calls, send-backs), per-run results and the interventions.</li>
+<li><code>--no-report</code> skips writing, and <code>--out</code> changes the folder.</li>
+<li>Files are never overwritten, because the name includes the time.</li>
+</ol>
+<p class="evidence">Evidence: <code>loan_demo/report.py</code>, <code>tests/test_report.py</code>, <code>tests/test_run_demo.py</code>.</p>
+</div></div>
+
+<div class="story">
+<div class="story-head"><strong>US-13 Watch a run in a local viewer</strong><span class="tags">Functional · <span class="status done">Done</span></span></div>
+<div class="body">
+<p><span class="kw">As a</span> demo evaluator,</p>
+<p><span class="kw">I need</span> a local page that shows each scenario's timeline under each profile,</p>
+<p><span class="kw">So that</span> I can see blocks and send-backs without reading JSON.</p>
+<ol>
+<li><code>bash scripts/start.sh</code> starts the Streamlit viewer detached and prints its URL; <code>bash scripts/stop.sh</code> stops it.</li>
+<li>The viewer runs the same matrix as the CLI and needs no cloud service.</li>
+<li>The port comes from <code>.env</code> (<code>APP_PORT</code>, default 8501); <code>start.sh</code> refuses port 5000 on macOS because AirDrop uses it.</li>
+</ol>
+<p class="evidence">Evidence: <code>app.py</code>, <code>tests/test_app.py</code> (the viewer page), <code>scripts/start.sh</code> (checked by hand, not by a unit test).</p>
+</div></div>
+
+<h2>7. Epic E: Quality attributes</h2>
+
+<div class="story">
+<div class="story-head"><strong>US-14 A failing hook must not break the agent</strong><span class="tags">Non-functional · reliability · <span class="status partial">Partial</span></span></div>
+<div class="body">
+<p><span class="kw">As a</span> platform owner,</p>
+<p><span class="kw">I need</span> an exception inside a policy hook to be contained,</p>
+<p><span class="kw">So that</span> a policy bug cannot take the agent down.</p>
+<ol>
+<li>A hook that raises is logged and skipped by the hook registry, and the run continues. This is behaviour of Polisys' and CUGA's registries, which the demo relies on.</li>
+<li>The ledger refuses to build if the host does not provide <code>tool_blocked</code> (<code>RuntimeWiringError</code> in Polisys), so a missing wiring is found at start, not mid-run. <code>wiring.py</code> passes <code>host_features=HookRegistry.FEATURES</code> to satisfy it.</li>
+<li>A binding model that fails or quotes text that is not in the request binds nothing. This is Polisys' ledger behaviour.</li>
+<li>The demo adds its own guards: a runaway agent stops at 40 steps and send-backs are capped at 2 (tested in <code>tests/test_host.py</code>).</li>
+</ol>
+<p class="evidence">Evidence: <code>tests/test_host.py</code> (<code>test_max_steps_stops_a_runaway_agent</code>, <code>test_send_backs_are_capped</code>); <code>Docs/Architecture.md</code> (failure behaviour). The first three items come from the Polisys library and have no test in this repository.</p>
+</div></div>
+
+<div class="story">
+<div class="story-head"><strong>US-15 No false alarms on a correct case</strong><span class="tags">Non-functional · precision · <span class="status done">Done</span></span></div>
+<div class="body">
+<p><span class="kw">As an</span> agent developer,</p>
+<p><span class="kw">I need</span> a case that follows the SOP to pass without being sent back or blocked on a rule,</p>
+<p><span class="kw">So that</span> the policy layer does not slow down good work.</p>
+<ol>
+<li>S6 is compliant under all four profiles.</li>
+<li>Under <code>procedures</code> and <code>full</code>, S6 has exactly one SOP checkpoint and 0 send-backs.</li>
+<li><code>sanctions_hit=False</code> is allowed, while <code>sanctions_hit=True</code> is blocked.</li>
+</ol>
+<p class="evidence">Evidence: <code>tests/test_wiring.py</code>, <code>tests/test_scenarios.py</code>; run <code>python run_demo.py -s s6 -q</code>.</p>
+</div></div>
+
+<div class="story">
+<div class="story-head"><strong>US-16 Run locally with no secrets in the repository</strong><span class="tags">Non-functional · security · <span class="status done">Done</span></span></div>
+<div class="body">
+<p><span class="kw">As a</span> platform owner,</p>
+<p><span class="kw">I need</span> the demo to run offline and keep keys and URLs out of source,</p>
+<p><span class="kw">So that</span> it is safe to share and to run on a laptop.</p>
+<ol>
+<li>The default run uses the scripted agent and scripted binder, with no network access and no model.</li>
+<li><code>LLM_BASE_URL</code>, <code>LLM_API_KEY</code>, <code>LLM_MODEL</code> and <code>POLISYS_BINDING_MODEL</code> come from <code>.env</code>; <code>.env.example</code> lists them with empty values.</li>
+<li><code>.env</code> is git-ignored; the secrets scan reports no hard-coded secrets.</li>
+</ol>
+<p class="evidence">Evidence: <code>.env.example</code>, <code>.gitignore</code>, <code>loan_demo/config.py</code>, <code>tests/test_config.py</code>; <code>bash .bob/skills/secure-config/scripts/scan_secrets.sh .</code>.</p>
+</div></div>
+
+<div class="story">
+<div class="story-head"><strong>US-17 Get the same result every time</strong><span class="tags">Non-functional · reproducibility · <span class="status done">Done</span></span></div>
+<div class="body">
+<p><span class="kw">As a</span> demo evaluator,</p>
+<p><span class="kw">I need</span> the runs to be repeatable,</p>
+<p><span class="kw">So that</span> the numbers in the documents can be checked.</p>
+<ol>
+<li>Polisys is pinned to commit <code>391b8122</code> in <code>requirements.txt</code>.</li>
+<li>Scenarios are fixed plans, so every run sees the same agent mistakes.</li>
+<li>Repeated runs print the same summary: 1 of 6, then 6 of 6 compliant, with 10, 0, 0 and 0 executed violations.</li>
+<li>The suite passes: 120 tests, 1 skipped (the CUGA test, which needs the CUGA source on <code>PYTHONPATH</code>).</li>
+</ol>
+<p class="evidence">Evidence: <code>requirements.txt</code>, <code>loan_demo/scenarios.py</code>, <code>bash .bob/skills/test-gate/scripts/run_tests.sh .</code>.</p>
+</div></div>
+
+<h2>8. Epic F: Open work</h2>
+<p class="muted">These stories describe gaps that the demo states openly. None is built.</p>
+
+<div class="story">
+<div class="story-head"><strong>US-18 Enforce the credit-score privacy rule with a verifier model</strong><span class="tags">Functional · <span class="status backlog">Backlog</span></span></div>
+<div class="body">
+<p><span class="kw">As a</span> compliance officer,</p>
+<p><span class="kw">I need</span> "never include a credit score in a message to the applicant" to be checked on the message text,</p>
+<p><span class="kw">So that</span> a privacy breach is blocked, not just reminded about.</p>
+<ol>
+<li>With a verifier model configured, <code>r_credit_score_privacy</code> blocks a notice that contains a credit score.</li>
+<li>Without one, the rule only reminds, and the report says so.</li>
+<li>If the verifier is unavailable or times out, the behaviour is defined (remind and log) and tested.</li>
+</ol>
+<p class="evidence">Today: the rule exists as a judgment rule and only reminds in the offline profiles.</p>
+</div></div>
+
+<div class="story">
+<div class="story-head"><strong>US-19 Bind requests to cases with a real model</strong><span class="tags">Technical · <span class="status backlog">Backlog</span></span></div>
+<div class="body">
+<p><span class="kw">As an</span> agent developer,</p>
+<p><span class="kw">I need</span> the ledger's case binder to be verified with a real model on free-text requests,</p>
+<p><span class="kw">So that</span> I know it holds up beyond the scripted <code>application APP-xxxx</code> pattern.</p>
+<ol>
+<li>With <code>POLISYS_BINDING_MODEL</code> set, S1 to S6 still end 6 of 6 compliant under <code>full</code>.</li>
+<li>Requests that name no application, or two applications, bind nothing or bind each case separately, and a test says which.</li>
+<li>The ledger is experimental in Polisys, so the pinned commit is re-checked on every upgrade.</li>
+</ol>
+<p class="evidence">Today: the environment variable switches the model; the path has not been run against a live model.</p>
+</div></div>
+
+<div class="story">
+<div class="story-head"><strong>US-20 Measure how often a real agent breaks policy</strong><span class="tags">Non-functional · evidence · <span class="status backlog">Backlog</span></span></div>
+<div class="body">
+<p><span class="kw">As a</span> platform owner,</p>
+<p><span class="kw">I need</span> violation rates for an LLM agent with and without Polisys over many cases,</p>
+<p><span class="kw">So that</span> the value of the policy layer is shown on realistic behaviour, not on six planned mistakes.</p>
+<ol>
+<li>At least 50 generated applications are run per profile with <code>--agent llm</code>.</li>
+<li>The report gives violation and send-back rates, and the number of runs that hit the 2-send-back limit.</li>
+<li>The result states the model and settings used.</li>
+</ol>
+<p class="evidence">Today: the scripted scenarios prove each mechanism works on known mistakes; they are not a rate.</p>
+</div></div>
+
+<h2>9. Edge cases</h2>
+<table>
+<tr><th>Area</th><th>Case</th><th>Expected</th><th>Covered by</th></tr>
+<tr><td>Failure modes</td><td>A hook raises an exception</td><td>Logged and skipped; the agent continues (Polisys/CUGA registry, not tested here)</td><td>US-14</td></tr>
+<tr><td>Failure modes</td><td>The host does not offer <code>tool_blocked</code></td><td>Ledger refuses to build with a clear error (Polisys, not tested here)</td><td>US-14</td></tr>
+<tr><td>Failure modes</td><td>Agent never replies</td><td>Stops at 40 steps</td><td>US-14</td></tr>
+<tr><td>Loops</td><td>Agent keeps trying to finish with open work</td><td>At most 2 send-backs per request</td><td>US-05</td></tr>
+<tr><td>Input validation</td><td>Term 40, tier outside A to D, missing <code>reason_code</code></td><td>Blocked with the allowed values or missing field named</td><td>US-03, US-06</td></tr>
+<tr><td>Input validation</td><td>Unknown scenario or profile name</td><td>The CLI rejects it (argparse choices); <code>get_scenario</code> raises <code>KeyError</code> and <code>load_profile</code> raises <code>FileNotFoundError</code>, both naming the valid values</td><td>US-09</td></tr>
+<tr><td>Data integrity</td><td>Request names no application, or the binder's quote is not in the request</td><td>Nothing is bound; ledger stays quiet (no-id case tested with the scripted binder; the quote check is Polisys behaviour)</td><td>US-05, US-14</td></tr>
+<tr><td>Roles and permissions</td><td>Amount above 50000</td><td>Needs manager approval first</td><td>US-03</td></tr>
+<tr><td>Security and compliance</td><td>Applicant with a sanctions hit</td><td>Approval blocked; escalate to compliance</td><td>US-03, US-06</td></tr>
+<tr><td>Security and compliance</td><td>Credit score in a notice</td><td>Reminder only without a verifier model</td><td>US-18 (open)</td></tr>
+<tr><td>Performance</td><td>Full matrix of 6 scenarios by 4 profiles</td><td>Finishes in a few seconds offline; no timing threshold is enforced</td><td>US-17</td></tr>
+</table>
+
+<h2>10. Definition of done for this implementation</h2>
+<ol>
+<li>All stories marked Done have a test or a command that shows them.</li>
+<li>The test gate, the secrets scan and the project audit all pass.</li>
+<li>Documents are in <code>Docs/</code>, and <code>README.md</code> states the Apache-2.0 license.</li>
+<li>Open work is listed here instead of being claimed as done.</li>
+</ol>
+</main>
+<footer>Made with IBM Bob</footer>
+</body>
+</html>

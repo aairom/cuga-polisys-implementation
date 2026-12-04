@@ -207,7 +207,7 @@ loan_demo/     backend, host, agents, scenarios, wiring, oracle, runner, report,
 data/          six sample loan applications
 tests/         pytest suite (every module has tests)
 scripts/       start.sh, stop.sh, cleanup.sh
-Docs/          Quickstart, Architecture, Policy-Authoring
+Docs/          Quickstart, Architecture, Policy-Authoring, Technical-Implementation, Loan-Demo-Walkthrough, User-Stories
 input/ output/ synced folders (contents ignored by git)
 ```
 
@@ -216,6 +216,9 @@ input/ output/ synced folders (contents ignored by git)
 - [`Docs/Quickstart.md`](Docs/Quickstart.md)
 - [`Docs/Architecture.md`](Docs/Architecture.md)
 - [`Docs/Policy-Authoring.md`](Docs/Policy-Authoring.md)
+- [`Docs/Technical-Implementation.html`](Docs/Technical-Implementation.html) - one-page technical summary
+- [`Docs/Loan-Demo-Walkthrough.html`](Docs/Loan-Demo-Walkthrough.html) - the six scenarios and results
+- [`Docs/User-Stories.html`](Docs/User-Stories.html) - user stories, acceptance criteria, edge cases and open work
 
 ## License
 
