@@ -1,0 +1,18 @@
+# Control arm: policy off. No hooks, no tools, no notes - the agent runs exactly as it would without Polisys.
+policy:
+  package: none
+  sources: {data: false, discovery: false, request: false}
+  checkers:
+    rules: off
+    gate: {mode: off}
+    verifier: {mode: off}
+    write_checks: off
+  organizers:
+    procedure_tools: off
+    guide: off
+    loop: off
+    sop_tracker: off
+    navigator: off
+    requirements_tracker: off
+  obligations: {producers: []}
+  decisions: {mode: off}

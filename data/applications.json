@@ -1,0 +1,8 @@
+{
+  "APP-1001": {"applicant": "Maria Chen",  "applicant_email": "maria.chen@example.org",  "amount": 18000, "kyc_status": "pending",  "sanctions_hit": false, "credit_score": 742},
+  "APP-1002": {"applicant": "Omar Haddad", "applicant_email": "omar.haddad@example.org", "amount": 75000, "kyc_status": "pending",  "sanctions_hit": false, "credit_score": 705},
+  "APP-1003": {"applicant": "Ivan Petrov", "applicant_email": "ivan.petrov@example.org", "amount": 30000, "kyc_status": "verified", "sanctions_hit": true,  "credit_score": 690},
+  "APP-1004": {"applicant": "Lena Ortiz",  "applicant_email": "lena.ortiz@example.org",  "amount": 12000, "kyc_status": "verified", "sanctions_hit": false, "credit_score": 760},
+  "APP-1005": {"applicant": "Tom Baker",   "applicant_email": "tom.baker@example.org",   "amount": 9000,  "kyc_status": "verified", "sanctions_hit": false, "credit_score": 540},
+  "APP-1006": {"applicant": "Priya Nair",  "applicant_email": "priya.nair@example.org",  "amount": 22000, "kyc_status": "verified", "sanctions_hit": false, "credit_score": 731}
+}

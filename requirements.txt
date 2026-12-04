@@ -1,0 +1,7 @@
+# Polisys: the policy and SOP adherence library (Apache-2.0), pinned to the commit this demo was built against.
+polisys @ git+https://github.com/cuga-project/polisys.git@391b81228d5eeb688b43db48fc02d73dce436d5b
+pytest>=8
+# Optional: only for `run_demo.py --agent llm` (any OpenAI-compatible endpoint, e.g. llama.cpp or Ollama).
+openai>=1.0
+# Local viewer (app.py): runs the same matrix as run_demo.py and shows each timeline. No cloud dependency.
+streamlit>=1.35

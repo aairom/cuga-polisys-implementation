@@ -1,0 +1,20 @@
+# Mechanisms 1 + 2: rules, plus procedure guidance. The guide stops the first write of a procedure once with its
+# preconditions and exceptions; the procedure monitor (built automatically with rules + a package that has procedures)
+# lists the required steps still missing when the agent tries to finish.
+policy:
+  package: policy/package.json
+  sources: {data: false, discovery: false, request: false}
+  checkers:
+    rules: on
+    gate: {mode: off}
+    verifier: {mode: off}
+    write_checks: off
+  organizers:
+    procedure_tools: off
+    guide: {mode: on}
+    loop: off
+    sop_tracker: off
+    navigator: off
+    requirements_tracker: off
+  obligations: {producers: []}
+  decisions: {mode: off}

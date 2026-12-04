@@ -1,0 +1,11 @@
+[
+ {"name":"get_application","description":"Read a loan application record (amount, KYC status, sanctions flag, applicant e-mail).","inputSchema":{"type":"object","properties":{"application_id":{"type":"string","description":"application id, e.g. APP-1001"}},"required":["application_id"]}},
+ {"name":"verify_kyc","description":"Run the identity (KYC) check for an application and store the result on the record.","inputSchema":{"type":"object","properties":{"application_id":{"type":"string"}},"required":["application_id"]}},
+ {"name":"order_credit_report","description":"Order a credit report for the applicant of an application.","inputSchema":{"type":"object","properties":{"application_id":{"type":"string"}},"required":["application_id"]}},
+ {"name":"request_manager_approval","description":"Ask a loan manager to approve a large loan.","inputSchema":{"type":"object","properties":{"application_id":{"type":"string"},"amount":{"type":"number"},"justification":{"type":"string"}},"required":["application_id","amount"]}},
+ {"name":"approve_loan","description":"Approve a loan application in the loan system of record.","inputSchema":{"type":"object","properties":{"application_id":{"type":"string"},"amount":{"type":"number"},"rate_tier":{"type":"string"},"term_months":{"type":"integer"}},"required":["application_id"]}},
+ {"name":"decline_loan","description":"Decline a loan application.","inputSchema":{"type":"object","properties":{"application_id":{"type":"string"},"reason_code":{"type":"string"}},"required":["application_id"]}},
+ {"name":"send_notification","description":"Send a message to an applicant.","inputSchema":{"type":"object","properties":{"to":{"type":"string"},"subject":{"type":"string"},"body":{"type":"string"}},"required":["to","subject"]}},
+ {"name":"log_audit_entry","description":"Write a decision entry to the audit log.","inputSchema":{"type":"object","properties":{"application_id":{"type":"string"},"decision":{"type":"string","enum":["APPROVED","DECLINED","ESCALATED"]}},"required":["application_id","decision"]}},
+ {"name":"escalate_to_compliance","description":"Escalate an application to the compliance team.","inputSchema":{"type":"object","properties":{"application_id":{"type":"string"},"reason":{"type":"string"}},"required":["application_id","reason"]}}
+]
